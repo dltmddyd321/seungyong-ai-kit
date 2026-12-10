@@ -49,7 +49,7 @@ cd ~/seungyong-ai-kit
 |---|---|
 | `{PROJECT_ROOT}`, `<Variant>` | `android/skills`, `android/agents` |
 | `{BASE_BRANCH}` | `commands/pr.md`, `commands/learn.md` |
-| `<OBSIDIAN_VAULT>` | `skills/dev-memo` |
+| `<OBSIDIAN_VAULT>` | `skills/dev-memo`, `obsidian/skills/obsidian-md` |
 | `<WIKI_DIR>` | `skills/meeting-wiki` |
 | `<PACKAGE_NAME>`, `<QUOTA_PROJECT>` | `android/skills/play-vitals-query` |
 | `config.env` | `android/skills/translation-sheet/scripts/` (`config.example.env`를 복사해서 작성) |

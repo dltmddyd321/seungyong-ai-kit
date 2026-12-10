@@ -1,6 +1,6 @@
 # seungyong-ai-kit
 
-Claude Code와 Codex 같은 AI 에이전트에 쓰는 개인 규칙, 스킬, 명령 모음입니다. 어떤 프로젝트에서나 쓰는 범용 항목은 루트에, Android/Kotlin 전용 항목은 [`android/`](android/README.md)에 따로 모았습니다.
+Claude Code와 Codex 같은 AI 에이전트에 쓰는 개인 규칙, 스킬, 명령 모음입니다. 어떤 프로젝트에서나 쓰는 범용 항목은 루트에, Android/Kotlin 전용 항목은 [`android/`](android/README.md)에, 옵시디언 노트 규칙은 [`obsidian/`](obsidian/README.md)에 따로 모았습니다.
 작업 중에 에이전트를 정정했던 내용을 규칙으로 정리했고, 각 규칙에는 왜 생겼는지(**Why**)를 같이 적었습니다.
 
 문서는 한국어로 쓰고 기술 용어는 영어 그대로 둡니다.
@@ -15,6 +15,7 @@ Claude Code와 Codex 같은 AI 에이전트에 쓰는 개인 규칙, 스킬, 명
 ├── commands/         Claude Code 슬래시 명령
 ├── hooks/            Claude Code 훅 스크립트와 설정 예시
 ├── android/          Android/Kotlin 전용 규칙, 스킬, 에이전트, 노트, 템플릿
+├── obsidian/         옵시디언 노트·Daily Insight 규칙과 스킬
 ├── docs/             설치와 주의사항
 └── install.sh        설치 스크립트
 ```
@@ -74,6 +75,13 @@ Android/Kotlin 프로젝트 전용입니다. `./install.sh --with-android`일 �
 | [notes/reorder-position-update.md](android/notes/reorder-position-update.md) | 순서 조정 저장 시 같은 레벨은 전부 position 갱신 |
 | [templates/](android/templates/AGENTS.md) | Android 프로젝트용 `AGENTS.md`, `CLAUDE.md`(`@AGENTS.md` 한 줄) |
 
+### obsidian/
+옵시디언 노트 작성과 Daily Insight 정리 규칙입니다. `./install.sh --with-obsidian`일 때만 설치됩니다. 규칙 요약과 설치 후 할 일은 [obsidian/README.md](obsidian/README.md)에 있습니다.
+
+| 경로 | 내용 |
+|---|---|
+| [skills/obsidian-md](obsidian/skills/obsidian-md/SKILL.md) | 노트 변환과 저장, Daily Insight 규칙(파일명, 필수 속성, category 4종, callout, 첨부 파일 위치), 기존 노트를 형식만 바꿔 정리하는 절차 |
+
 ## 설치
 
 ```bash
@@ -82,9 +90,10 @@ cd ~/seungyong-ai-kit
 ./install.sh --dry-run   # 바뀔 내용 확인
 ./install.sh             # 범용 skills/commands 링크 + rules import
 ./install.sh --with-android   # Android 전용 항목까지 함께 설치
+./install.sh --with-obsidian  # 옵시디언 노트 규칙 스킬까지 함께 설치
 ```
 
-옵션(`--with-writing`, `--with-android`, `--codex`, `--no-rules`, `--uninstall`), 이름 충돌, 설치 후 채워야 할 값, Codex 사용법 같은 주의사항은 [docs/SETUP.md](docs/SETUP.md)에 정리했습니다. 처음 설치할 때 한 번 읽어 주세요.
+옵션(`--with-writing`, `--with-android`, `--with-obsidian`, `--codex`, `--no-rules`, `--uninstall`), 이름 충돌, 설치 후 채워야 할 값, Codex 사용법 같은 주의사항은 [docs/SETUP.md](docs/SETUP.md)에 정리했습니다. 처음 설치할 때 한 번 읽어 주세요.
 
 ## License
 

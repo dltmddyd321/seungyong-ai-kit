@@ -13,6 +13,7 @@ WITH_RULES=1
 WITH_WRITING=0
 WITH_CODEX=0
 WITH_ANDROID=0
+WITH_OBSIDIAN=0
 UNINSTALL=0
 
 usage() {
@@ -23,6 +24,7 @@ usage() {
   skills/, commands/를 ${CLAUDE_DIR} 아래에 심볼릭 링크로 연결하고
   rules/*.md를 ${CLAUDE_DIR}/CLAUDE.md에 @import 블록으로 추가합니다.
   android/ 아래 항목은 --with-android일 때만 설치합니다.
+  obsidian/ 아래 항목은 --with-obsidian일 때만 설치합니다.
   같은 이름이 이미 있으면 덮어쓰지 않고 건너뜁니다.
 
 옵션
@@ -30,6 +32,7 @@ usage() {
   --no-rules      CLAUDE.md에 rules import를 넣지 않음
   --with-writing  writing/*.md도 CLAUDE.md import에 추가
   --with-android  android/skills, android/agents 링크 + android/rules/*.md import
+  --with-obsidian obsidian/skills 링크 (옵시디언 노트·Daily Insight 규칙)
   --codex         rules/*.md 내용을 ${CODEX_DIR}/AGENTS.md에 블록으로 복사
   --uninstall     이 저장소를 가리키는 링크와 추가한 블록을 제거
   -h, --help      도움말
@@ -42,6 +45,7 @@ for arg in "$@"; do
     --no-rules) WITH_RULES=0 ;;
     --with-writing) WITH_WRITING=1 ;;
     --with-android) WITH_ANDROID=1 ;;
+    --with-obsidian) WITH_OBSIDIAN=1 ;;
     --codex) WITH_CODEX=1 ;;
     --uninstall) UNINSTALL=1 ;;
     -h|--help) usage; exit 0 ;;
@@ -209,6 +213,10 @@ for item in "$KIT"/commands/*.md; do link_item "$item" "$CLAUDE_DIR/commands"; d
 if [ "$WITH_ANDROID" -eq 1 ]; then
   for item in "$KIT"/android/skills/*/; do link_item "$item" "$CLAUDE_DIR/skills"; done
   for item in "$KIT"/android/agents/*.md; do link_item "$item" "$CLAUDE_DIR/agents"; done
+fi
+
+if [ "$WITH_OBSIDIAN" -eq 1 ]; then
+  for item in "$KIT"/obsidian/skills/*/; do link_item "$item" "$CLAUDE_DIR/skills"; done
 fi
 
 if [ "$WITH_RULES" -eq 1 ] || [ "$WITH_WRITING" -eq 1 ] || [ "$WITH_ANDROID" -eq 1 ]; then
