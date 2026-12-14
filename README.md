@@ -35,6 +35,7 @@ Claude Code와 Codex 같은 AI 에이전트에 쓰는 개인 규칙, 스킬, 명
 | 파일 | 내용 |
 |---|---|
 | [tech-blog.md](writing/tech-blog.md) | 회사 코드 기밀, 문체(존댓말, AI 티 제거), 결과물 중심, GIF, 스크린샷 가리기, AI 요약 필드, 발행 |
+| [prose-structure.md](writing/prose-structure.md) | AI 티 빼기: 결과부터 쓰기, 결말 교훈 금지, 신체 반응 감정 묘사 금지, 실제 이름·숫자 쓰기, 제출 전 점검 |
 | [application-docs.md](writing/application-docs.md) | 이력서와 자기소개서의 AI 티 패턴, 관례에 안 맞는 제안 반대, 면접 노트 동기화, 면접 준비 관점 |
 
 ### skills/
