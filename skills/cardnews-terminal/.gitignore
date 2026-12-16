@@ -1,0 +1,5 @@
+out/
+_build/
+*.png
+!examples/assets/*.png
+__pycache__/
