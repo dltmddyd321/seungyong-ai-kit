@@ -44,7 +44,7 @@ Claude Code와 Codex 같은 AI 에이전트에 쓰는 개인 규칙, 스킬, 명
 | [commit-message](skills/commit-message/SKILL.md) | 미커밋 변경 전체로 커밋 메시지 텍스트 하나 제공 |
 | [dev-memo](skills/dev-memo/SKILL.md) | 세션 작업 내용을 옵시디언 Vault에 메모로 저장 |
 | [meeting-wiki](skills/meeting-wiki/SKILL.md) | 회의록을 받아 팀 위키에 결정, 미결, 주제별로 정리 |
-| [cardnews-terminal](skills/cardnews-terminal/SKILL.md) | 개발·AI 주제 인스타 카드뉴스를 미니멀 터미널 형식(1080×1350 PNG)으로 렌더링 |
+| [cardnews-terminal](skills/cardnews-terminal/SKILL.md) | 개발·AI 주제 인스타 카드뉴스를 미니멀 터미널 형식(1080×1350 PNG 및 MP4)으로 제작 |
 
 ### commands/
 | 명령 | 내용 |
