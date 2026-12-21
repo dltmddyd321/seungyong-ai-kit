@@ -3,3 +3,5 @@ _build/
 *.png
 !examples/assets/*.png
 __pycache__/
+node_modules/
+package-lock.json
