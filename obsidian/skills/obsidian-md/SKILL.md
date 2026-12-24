@@ -18,6 +18,13 @@ origin: local
 
 설치할 때 `<OBSIDIAN_VAULT>`를 실제 Vault 경로로 바꾼다(예: `~/Obsidian/MyVault`, 클라우드 동기화 폴더 안의 Vault 등).
 
+## 공식 Obsidian 스킬과의 관계
+
+`obsidian@obsidian-skills` 플러그인(공식 Obsidian Connectors)이 설치돼 있으면 같이 쓴다.
+- 이 스킬의 저장 위치, 파일명, frontmatter, Daily Insight 규칙이 공식 `obsidian-markdown` 스킬보다 우선한다. 공식 스킬은 callout 종류나 embed 같은 문법 세부를 확인할 때만 참고한다.
+- Bases(`.base`), Canvas(`.canvas`)는 공식 `obsidian-bases`, `json-canvas` 스킬 형식을 따른다.
+- 기존 노트를 찾거나 태그를 셀 때는 Obsidian CLI(`obsidian search query="..."`, `obsidian tags counts`)를 먼저 쓴다. 앱이 꺼져 있거나 CLI가 꺼져 있으면 Vault 폴더를 직접 검색한다.
+
 ## 실행 순서
 
 1. **대상 확정**: 사용자가 가리킨 내용(직전 답변, 붙여넣은 글, 스크린샷, 파일)을 정한다. 애매하면 묻는다.

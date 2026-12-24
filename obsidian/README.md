@@ -27,3 +27,9 @@
 
 1. 스킬 파일의 `<OBSIDIAN_VAULT>`를 실제 Vault 경로로 바꿉니다. 링크로 연결된 파일이라 저장소 파일이 바뀌므로, 커밋하지 않도록 주의하거나 링크 대신 복사본을 씁니다.
 2. 옵시디언 설정 → 파일 및 링크 → "새 첨부 파일의 기본 위치"를 `attachments`로 지정하면, 옵시디언에서 직접 붙여넣은 이미지도 같은 곳에 모입니다.
+3. (선택) 공식 Obsidian Connectors를 함께 설치하면 볼트 검색과 Bases·Canvas 작성이 수월해집니다. 저장 위치와 Daily Insight 규칙은 이 스킬이 우선합니다.
+   ```bash
+   claude plugin marketplace add obsidianmd/obsidian-skills
+   claude plugin install obsidian@obsidian-skills
+   ```
+   그다음 옵시디언 설정 → 일반 → 고급 → "Command line interface"를 켭니다(Obsidian 설치본 1.12.7 이상).
