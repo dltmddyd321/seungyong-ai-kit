@@ -1,0 +1,158 @@
+name: Android Play Release (reusable)
+
+# 다른 저장소에서 workflow_call로 부른다. 사용법: android/play-release/README.md
+# upload : 테스트 → AAB 빌드 → 서명 → Play 트랙 업로드
+# promote: 이미 올린 버전을 다른 트랙(기본 production)으로 승격. completed면 심사로 넘어간다.
+on:
+  workflow_call:
+    inputs:
+      mode: { type: string, default: upload, description: upload 또는 promote }
+      package-name: { type: string, required: true }
+      version-name: { type: string, required: true, description: Gradle의 versionName과 같아야 한다 }
+      project-dir: { type: string, default: '.' }
+      module: { type: string, default: app }
+      java-version: { type: string, default: '17' }
+      whatsnew-dir: { type: string, default: '', description: 저장소 루트 기준 경로 }
+      track: { type: string, default: internal, description: upload할 트랙 }
+      promote-to: { type: string, default: production }
+      status: { type: string, default: completed, description: completed 또는 draft }
+    secrets:
+      KEYSTORE_BASE64: { required: false }
+      KEYSTORE_PASSWORD: { required: false }
+      KEY_PASSWORD: { required: false, description: 키스토어 비밀번호와 다를 때만 }
+      KEY_ALIAS: { required: false, description: 키가 여러 개일 때만 }
+      PLAY_SERVICE_ACCOUNT_JSON: { required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    if: inputs.mode == 'upload'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD PLAY_JSON; do
+            [ -n "${!name}" ] || { echo "::error::Missing secret $name"; exit 1; }
+          done
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Test and build bundle
+        working-directory: ${{ inputs.project-dir }}
+        env:
+          MODULE: ${{ inputs.module }}
+        run: ./gradlew --no-daemon ":$MODULE:testReleaseUnitTest" ":$MODULE:bundleRelease"
+
+      - name: Check version
+        working-directory: ${{ inputs.project-dir }}
+        env:
+          MODULE: ${{ inputs.module }}
+          EXPECTED: ${{ inputs.version-name }}
+        run: |
+          manifest=$(find "$MODULE/build/intermediates/merged_manifests/release" -name AndroidManifest.xml | head -1)
+          name=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$manifest" | head -1)
+          code=$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' "$manifest" | head -1)
+          echo "Built $name ($code)"
+          [ "$name" = "$EXPECTED" ] || { echo "::error::versionName is $name but the release is $EXPECTED"; exit 1; }
+
+      - name: Sign bundle
+        working-directory: ${{ inputs.project-dir }}
+        env:
+          MODULE: ${{ inputs.module }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          ks="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$ks"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+          export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          if [ -z "$KEY_ALIAS" ]; then
+            KEY_ALIAS=$(keytool -J-Duser.language=en -list -v -keystore "$ks" -storepass:env KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p')
+            [ -n "$KEY_ALIAS" ] || { echo "::error::Could not open the keystore. Check KEYSTORE_PASSWORD."; exit 1; }
+            [ "$(wc -l <<<"$KEY_ALIAS")" -eq 1 ] || { echo "::error::Several keys in the keystore. Set KEY_ALIAS."; exit 1; }
+          fi
+          aab=$(find "$MODULE/build/outputs/bundle/release" -name '*.aab' | head -1)
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$ks" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            -signedjar "$RUNNER_TEMP/release.aab" "$aab" "$KEY_ALIAS" > /dev/null
+          verified=$(jarsigner -J-Duser.language=en -verify "$RUNNER_TEMP/release.aab")
+          grep -q "jar verified" <<<"$verified" || { echo "::error::Signature check failed"; exit 1; }
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.package-name }}-${{ inputs.version-name }}-aab
+          path: ${{ runner.temp }}/release.aab
+          retention-days: 30
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ inputs.package-name }}
+          releaseFiles: ${{ runner.temp }}/release.aab
+          releaseName: ${{ inputs.version-name }}
+          tracks: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          whatsNewDirectory: ${{ inputs.whatsnew-dir }}
+
+  promote:
+    if: inputs.mode == 'promote'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Promote release
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE: ${{ inputs.package-name }}
+          VERSION: ${{ inputs.version-name }}
+          SOURCE: ${{ inputs.track }}
+          TARGET: ${{ inputs.promote-to }}
+          STATUS: ${{ inputs.status }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q google-auth==2.40.3 requests==2.32.4
+          cat > "$RUNNER_TEMP/promote.py" <<'PY'
+          import json, os, sys
+          from google.auth.transport.requests import AuthorizedSession
+          from google.oauth2 import service_account
+
+          e = os.environ
+          creds = service_account.Credentials.from_service_account_info(
+              json.loads(e["PLAY_JSON"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          http = AuthorizedSession(creds)
+          base = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{e['PACKAGE']}/edits"
+
+          def call(method, path="", **kw):
+              r = http.request(method, base + path, timeout=60, **kw)
+              if not r.ok:
+                  sys.exit(f"::error::Play API {r.status_code}: {r.text}")
+              return r.json()
+
+          edit = call("POST", json={})["id"]
+          releases = call("GET", f"/{edit}/tracks/{e['SOURCE']}").get("releases", [])
+          found = [r for r in releases if r.get("name") == e["VERSION"] and r.get("versionCodes")]
+          if len(found) != 1:
+              sys.exit(f"::error::{e['VERSION']} not found on {e['SOURCE']}: {[r.get('name') for r in releases]}")
+          release = {k: found[0][k] for k in ("name", "versionCodes", "releaseNotes") if k in found[0]}
+          release["status"] = e["STATUS"]
+          call("PUT", f"/{edit}/tracks/{e['TARGET']}", json={"track": e["TARGET"], "releases": [release]})
+          call("POST", f"/{edit}:commit")
+          print(f"{e['VERSION']} {release['versionCodes']}: {e['SOURCE']} to {e['TARGET']} ({e['STATUS']})")
+          PY
+          "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP/promote.py"
